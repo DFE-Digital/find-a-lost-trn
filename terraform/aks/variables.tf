@@ -99,6 +99,14 @@ variable "gov_uk_host_names" {
   type    = list(any)
 }
 
+# Without this, every deploy resets the ingress to the app, including a deploy
+# made while the maintenance page is up
+variable "send_traffic_to_maintenance_page" {
+  type        = bool
+  default     = false
+  description = "Keep the ingress on the maintenance page through a deploy. Only set it while maintenance is enabled, or the ingress has no service to send traffic to"
+}
+
 variable "app_docker_image" {
   description = "image name and version "
 }
