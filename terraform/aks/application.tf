@@ -22,14 +22,15 @@ module "web_application" {
   kubernetes_config_map_name = module.application_configuration.kubernetes_config_map_name
   kubernetes_secret_name     = module.application_configuration.kubernetes_secret_name
 
-  docker_image           = var.app_docker_image
-  enable_logit           = var.enable_logit
-  run_as_non_root        = var.run_as_non_root
-  max_memory             = var.memory_max
-  replicas               = var.replicas
-  web_external_hostnames = var.gov_uk_host_names
-  web_port               = 3000
-  probe_path             = "/health"
+  docker_image                     = var.app_docker_image
+  enable_logit                     = var.enable_logit
+  run_as_non_root                  = var.run_as_non_root
+  max_memory                       = var.memory_max
+  replicas                         = var.replicas
+  web_external_hostnames           = var.gov_uk_host_names
+  send_traffic_to_maintenance_page = var.send_traffic_to_maintenance_page
+  web_port                         = 3000
+  probe_path                       = "/health"
 }
 
 module "application_configuration" {
