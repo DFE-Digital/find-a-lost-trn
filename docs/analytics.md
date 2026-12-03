@@ -97,7 +97,8 @@ To stop request events, deactivate `send_analytics_events`. This takes effect im
 To remove replication, in this order:
 
 1. Set `airbyte_connection_status` to `"inactive"` and deploy.
-2. Drop the slot and publication from a console on the database:
+2. For production, remove the Sunday schedule from `.github/workflows/fix-airbyte-replication.yml` and merge that to main, since scheduled runs use main's copy. Each Sunday run recreates `airbyte_slot` if it's missing, so it would undo the next step.
+3. Drop the slot and publication from a console on the database:
 
    ```sql
    ALTER ROLE CURRENT_USER WITH REPLICATION;
@@ -111,9 +112,9 @@ To remove replication, in this order:
 
    The database user only has the replication attribute while it needs it, which is how the Airbyte module creates the slot too. Dropping the `airbyte_replication` role matters: it can read every table.
 
-3. While `airbyte_enabled` is still `true`, ask the infrastructure team to run `terraform destroy -target=module.airbyte` for the environment. Once the flag is `false`, the Airbyte provider has no credentials, so terraform can't delete the source, destination and connection it still holds in state. **This destroys the Airbyte dataset in BigQuery, including its data.** Check with the data team first.
-4. Set `airbyte_enabled` to `false` and deploy.
-5. Set `pg_airbyte_enabled` to `false` and deploy, which restarts the database server. Postgres won't start with logical replication off while a logical slot still exists, which is why the slot goes first.
+4. While `airbyte_enabled` is still `true`, ask the infrastructure team to run `terraform destroy -target=module.airbyte` for the environment. Once the flag is `false`, the Airbyte provider has no credentials, so terraform can't delete the source, destination and connection it still holds in state. **This destroys the Airbyte dataset in BigQuery, including its data.** Check with the data team first.
+5. Set `airbyte_enabled` to `false` and deploy.
+6. Set `pg_airbyte_enabled` to `false` and deploy, which restarts the database server. Postgres won't start with logical replication off while a logical slot still exists, which is why the slot goes first.
 
 Setting `enable_dfe_analytics_federated_auth` to `false` fails while the events table exists, because the table has deletion protection. Once the data team agrees, ask the infrastructure team to delete the table, then deploy.
 
