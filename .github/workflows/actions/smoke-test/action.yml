@@ -18,22 +18,43 @@ runs:
   using: composite
 
   steps:
+    # A page held on maintenance answers every request with the maintenance
+    # page, so the smoke test would fail and stop the deploy reaching production
+    - name: Check whether traffic is held on the maintenance page
+      id: maintenance
+      shell: bash
+      env:
+        ENVIRONMENT: ${{ inputs.environment }}
+      run: |
+        tf_vars_file=terraform/aks/workspace_variables/${ENVIRONMENT}.tfvars.json
+        held=$(jq -r ".send_traffic_to_maintenance_page // false" "${tf_vars_file}")
+        echo "held=${held}" >> "$GITHUB_OUTPUT"
+        if [ "${held}" = "true" ]; then
+          # A warning, not a notice: the flag left on after maintenance ends
+          # would skip every smoke test while the environment answers 503
+          echo "::warning::Skipped the smoke test: ${ENVIRONMENT} keeps traffic on the maintenance page. Set send_traffic_to_maintenance_page back to false once maintenance ends."
+        fi
+
     - uses: Azure/login@v2
+      if: steps.maintenance.outputs.held != 'true'
       with:
         client-id: ${{ inputs.azure-client-id }}
         tenant-id: ${{ inputs.azure-tenant-id }}
         subscription-id: ${{ inputs.azure-subscription-id }}
 
     - name: Prepare application environment
+      if: steps.maintenance.outputs.held != 'true'
       uses: ./.github/actions/prepare-app-env
 
     - name: Set environment variables
+      if: steps.maintenance.outputs.held != 'true'
       shell: bash
       run: |
         tf_vars_file=terraform/aks/workspace_variables/${{ inputs.environment }}.tfvars.json
         echo "APP_KEY_VAULT=$(jq -r '.app_key_vault' ${tf_vars_file})" >> $GITHUB_ENV
 
     - name: Retrieve Secrets from KV
+      if: steps.maintenance.outputs.held != 'true'
       uses: azure/CLI@v1
       id: retrieve-secrets
       with:
@@ -55,6 +76,7 @@ runs:
           echo "SUPPORT_PASSWORD=$SUPPORT_PASSWORD" >> $GITHUB_OUTPUT
 
     - name: Run deployment smoke test
+      if: steps.maintenance.outputs.held != 'true'
       shell: bash
       run: bin/smoke
       env:
