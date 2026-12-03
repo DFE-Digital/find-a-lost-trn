@@ -40,7 +40,10 @@ jobs:
     strategy:
       max-parallel: 1
       matrix:
-        environment: [development, test, preproduction, production]
+        # A dispatch backs up the environment it names, so a backup taken in a
+        # maintenance window doesn't wait behind the other three, and a db-server
+        # override only reaches the server it was meant for
+        environment: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.environment) || '["development", "test", "preproduction", "production"]') }}
     environment:
       name: ${{matrix.environment}}
     env:
