@@ -45,16 +45,6 @@ module FindALostTrn
 
     config.active_record.encryption.store_key_references = true
 
-    # Keys are derived with SHA-256, the default since Rails 7.1. Rows written
-    # before the change hold SHA-1 ciphertext until `rails pii:re_encrypt`
-    # rewrites them (board issue #443, docs/encryption.md).
-    #
-    # This fallback keeps the non-deterministic columns readable meanwhile. It
-    # doesn't cover the deterministic `email`, which reads only once converted.
-    # It has to sit below `load_defaults`, whose 7.1 defaults set it to false,
-    # and it comes out once `rails pii:verify` reports no unreadable values.
-    config.active_record.encryption.support_sha1_for_non_deterministic_encryption = true
-
     config.assets.paths << Rails.root.join("node_modules/govuk-frontend/dist/govuk/assets/images")
     config.assets.paths << Rails.root.join("node_modules/govuk-frontend/dist/govuk/assets/fonts")
 
