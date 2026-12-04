@@ -15,7 +15,9 @@ gem "cssbundling-rails"
 gem "csv"
 gem "data_migrate"
 gem "devise"
-gem "devise_invitable"
+# 3.0 moves invitations out of the staff table into one of its own, which
+# needs a data migration
+gem "devise_invitable", "~> 2.0.14"
 gem "dfe-analytics",
     github: "DFE-Digital/dfe-analytics",
     ref: "1beb572140130981efc7c7a77229c1702c7e79bd" # v1.16.1

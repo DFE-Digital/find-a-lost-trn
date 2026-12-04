@@ -30,5 +30,18 @@ RSpec.describe "Staff session timeout", type: :request do
         end
       end
     end
+
+    context "with a Referer from another site" do
+      it "stays on this service" do
+        post "/support/trn-requests/exports",
+             headers: {
+               "Referer" => "https://phishing.example/sign-in?next=support",
+             }
+
+        expect(response).to redirect_to(
+          "http://www.example.com/sign-in?next=support",
+        )
+      end
+    end
   end
 end

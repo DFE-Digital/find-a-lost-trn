@@ -28,7 +28,7 @@ RSpec.describe "Staff authentication", type: :system do
   it "rejects a wrong password" do
     given_i_am_a_confirmed_staff_member
     when_i_sign_in_with("wrong-password")
-    then_i_see_the_sign_in_page_with("Invalid Email or password.")
+    then_i_see_the_sign_in_page_with("Invalid email or password.")
   end
 
   it "locks the account after too many failed attempts until unlocked from the email" do
@@ -66,7 +66,7 @@ RSpec.describe "Staff authentication", type: :system do
 
     when_i_sign_out
     and_i_sign_in_with("example")
-    then_i_see_the_sign_in_page_with("Invalid Email or password.")
+    then_i_see_the_sign_in_page_with("Invalid email or password.")
 
     when_i_sign_in_with("a-new-password")
     then_i_see_the_start_page_with("Signed in successfully.")
