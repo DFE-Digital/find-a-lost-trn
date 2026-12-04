@@ -5,9 +5,9 @@ git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
 ruby "3.4.12"
 
-# 2.10 changes how Addressable::Template expands and matches, which
-# google-apis-core uses to build dfe-analytics' BigQuery request URLs
-gem "addressable", "~> 2.9.1"
+# Nothing in the app calls Addressable, but google-apis-core and signet do
+# in production. 2.10 fixes URI and template advisories open against 2.9.
+gem "addressable", "~> 2.10"
 gem "audits1984", "~> 0.1.7"
 gem "bootsnap", require: false
 gem "console1984", "~> 0.2.2"
