@@ -214,7 +214,7 @@ This step is optional, however if users have entered data or new users have sign
 
 Use the [Backup AKS Database workflow](https://github.com/DFE-Digital/find-a-lost-trn/actions/workflows/aks-db-backup.yml) to save a copy of the flawed database. Set `Backup file` to a name you will recognise later; left at its default an adhoc run is named `faltrn_[env]_adhoc_YYYY-MM-DD`, which collides with any other adhoc backup taken the same day. The nightly scheduled run at 01:00 UTC uses `faltrn_[env]_YYYY-MM-DD`.
 
-**Note:** dispatching this workflow ignores the environment you pick and backs up development, test, preproduction and production in turn, applying any `Db server` override to each of them. Check the run's job list to confirm which environments it touched.
+A dispatched run backs up only the environment you pick. The nightly schedule is what covers all four.
 
 ### Restore postgres database
 
@@ -263,8 +263,6 @@ Use the [Backup AKS Database workflow](https://github.com/DFE-Digital/find-a-los
 | Environment        | The environment holding the PTR server.                                                                                       | test, preproduction, production            |
 | Backup file        | Name without extension. Set it explicitly — the file lands as `<name>.sql.gz`, which is what the live restore below asks for. | e.g. `faltrn_production_ptr_2026-08-20`    |
 | Db server          | Full name of the PTR server, as named when you ran the point in time restore. Left blank it backs up the live server instead. | e.g. `s189t01-faltrn-ts-pg-ptr-2026-08-20` |
-
-**Note:** dispatching this workflow ignores the environment you pick and backs up development, test, preproduction and production in turn, applying any `Db server` override to each of them. Check the run's job list to confirm which environments it touched.
 
 ### Restore data into the live server
 
