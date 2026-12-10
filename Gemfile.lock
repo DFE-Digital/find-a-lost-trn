@@ -99,7 +99,7 @@ GEM
       securerandom (>= 0.3)
       tzinfo (~> 2.0, >= 2.0.5)
       uri (>= 0.13.1)
-    addressable (2.9.2)
+    addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
     anonymous_loader (0.1.5)
       version_gem (~> 1.1, >= 1.1.17)
@@ -148,6 +148,9 @@ GEM
       bigdecimal
       rexml
     crass (1.0.8)
+    cronex (0.15.0)
+      tzinfo
+      unicode (>= 0.4.4.5)
     cssbundling-rails (1.4.3)
       railties (>= 6.0.0)
     csv (3.3.5)
@@ -162,13 +165,13 @@ GEM
       irb (~> 1.10)
       reline (>= 0.3.8)
     declarative (0.0.20)
-    devise (4.9.3)
+    devise (5.0.4)
       bcrypt (~> 3.0)
       orm_adapter (~> 0.1)
-      railties (>= 4.1.0)
+      railties (>= 7.0)
       responders
       warden (~> 1.2.3)
-    devise_invitable (2.0.12)
+    devise_invitable (2.0.14)
       actionmailer (>= 5.0)
       devise (>= 4.6)
     diff-lcs (1.6.2)
@@ -563,10 +566,11 @@ GEM
       connection_pool (>= 2.2.5, < 3)
       rack (~> 2.0)
       redis (>= 4.5.0, < 5)
-    sidekiq-cron (1.10.1)
-      fugit (~> 1.8)
+    sidekiq-cron (2.4.0)
+      cronex (>= 0.13.0)
+      fugit (~> 1.8, >= 1.11.1)
       globalid (>= 1.0.1)
-      sidekiq (>= 6)
+      sidekiq (>= 6.5.0)
     signet (0.22.0)
       addressable (~> 2.8)
       faraday (>= 0.17.5, < 3.a)
@@ -644,6 +648,7 @@ GEM
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
     uber (0.1.0)
+    unicode (0.4.4.5)
     unicode-display_width (3.2.0)
       unicode-emoji (~> 4.1)
     unicode-emoji (4.2.0)
@@ -668,7 +673,7 @@ GEM
       crack (>= 0.3.2)
       hashdiff (>= 0.4.0, < 2.0.0)
     webrick (1.9.2)
-    websocket-driver (0.9.0)
+    websocket-driver (0.9.2)
       base64
       websocket-extensions (>= 0.2.0)
     websocket-extensions (0.3.0)
@@ -695,7 +700,7 @@ PLATFORMS
   x86_64-linux-musl
 
 DEPENDENCIES
-  addressable (~> 2.9.1)
+  addressable (~> 2.10)
   audits1984 (~> 0.1.7)
   bootsnap
   capybara (~> 3.40)
@@ -707,7 +712,7 @@ DEPENDENCIES
   data_migrate
   debug
   devise
-  devise_invitable
+  devise_invitable (~> 2.0.14)
   dfe-analytics!
   dfe-autocomplete!
   dotenv-rails
@@ -743,7 +748,7 @@ DEPENDENCIES
   sentry-rails
   shoulda-matchers (~> 6.5)
   sidekiq (< 7)
-  sidekiq-cron (~> 1.10)
+  sidekiq-cron (~> 2.4)
   solargraph
   solargraph-rails
   spring

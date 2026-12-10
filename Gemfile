@@ -5,9 +5,9 @@ git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
 ruby "3.4.12"
 
-# 2.10 changes how Addressable::Template expands and matches, which
-# google-apis-core uses to build dfe-analytics' BigQuery request URLs
-gem "addressable", "~> 2.9.1"
+# Nothing in the app calls Addressable, but google-apis-core and signet do
+# in production. 2.10 fixes URI and template advisories open against 2.9.
+gem "addressable", "~> 2.10"
 gem "audits1984", "~> 0.1.7"
 gem "bootsnap", require: false
 gem "console1984", "~> 0.2.2"
@@ -15,7 +15,9 @@ gem "cssbundling-rails"
 gem "csv"
 gem "data_migrate"
 gem "devise"
-gem "devise_invitable"
+# 3.0 moves invitations out of the staff table into one of its own, which
+# needs a data migration
+gem "devise_invitable", "~> 2.0.14"
 gem "dfe-analytics",
     github: "DFE-Digital/dfe-analytics",
     ref: "1beb572140130981efc7c7a77229c1702c7e79bd" # v1.16.1
@@ -45,7 +47,7 @@ gem "rack-attack"
 gem "rails", "~> 8.1.3"
 gem "sentry-rails"
 gem "sidekiq", "< 7" # v7 requires Redis 6.2 that Azure doesn't support yet
-gem "sidekiq-cron", "~> 1.10"
+gem "sidekiq-cron", "~> 2.4"
 gem "sprockets-rails"
 gem "tzinfo-data", platforms: %i[mingw mswin x64_mingw jruby]
 

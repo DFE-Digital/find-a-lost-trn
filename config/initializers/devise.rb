@@ -10,7 +10,14 @@ Devise.setup do |config|
   # confirmation, reset password and unlock tokens in the database.
   # Devise will use the `secret_key_base` as its `secret_key`
   # by default. You can change it below and use your own secret key.
-  # config.secret_key = '407e20ff7ae07fea07c2b57349625f57378cc5bd'
+  #
+  # Devise 4 took the key from credentials before ENV["SECRET_KEY_BASE"],
+  # and Devise 5 reads Rails' secret_key_base, which prefers the env var.
+  # Keeping Devise 4's order keeps reset password, unlock and invitation
+  # links sent before the upgrade working wherever the two differ.
+  config.secret_key =
+    Rails.application.credentials.secret_key_base.presence ||
+      Rails.application.secret_key_base
 
   # ==> Controller configuration
   # Configure the parent class to the devise controllers.
