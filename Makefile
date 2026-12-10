@@ -217,6 +217,17 @@ console: get-cluster-credentials
 	$(eval APP_ENV=$(shell jq -r '.app_environment' terraform/aks/workspace_variables/$(CONFIG).tfvars.json)$(env))
 	kubectl -n $(NAMESPACE) exec -ti --tty deployment/find-a-lost-trn-$(APP_ENV) -- /bin/sh -c 'cd /app && /usr/local/bin/bundle exec rails c'
 
+# Runs a rake task in a deployed pod, for example:
+#   make production railstask TASK=db:version
+#   make production railstask WORKER=1 TASK='<namespace>:<task>[<argument>]'
+# WORKER=1 targets the sidekiq deployment, for when the web one is scaled to zero.
+# No -t: this is a batch job, and a TTY mangles output you are teeing to a file.
+railstask: get-cluster-credentials
+	$(if $(TASK), , $(error TASK not set, for example make production railstask TASK=db:version))
+	$(eval NAMESPACE=$(shell jq -r '.namespace' terraform/aks/workspace_variables/$(CONFIG).tfvars.json))
+	$(eval APP_ENV=$(shell jq -r '.app_environment' terraform/aks/workspace_variables/$(CONFIG).tfvars.json)$(env))
+	kubectl -n $(NAMESPACE) exec -i deployment/find-a-lost-trn-$(APP_ENV)$(if $(WORKER),-worker,) -- /bin/sh -c "cd /app && /usr/local/bin/bundle exec rails '$(TASK)'"
+
 maintenance-image-push:
 	$(if ${GITHUB_TOKEN},, $(error Provide a valid Github token with write:packages permissions as GITHUB_TOKEN variable))
 	$(if ${MAINTENANCE_IMAGE_TAG},, $(eval export MAINTENANCE_IMAGE_TAG=$(shell date +%s)))
