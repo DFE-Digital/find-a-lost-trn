@@ -42,6 +42,17 @@
       <%= yield(:before_content) %>
 
       <main class="govuk-main-wrapper" id="main-content" role="main">
+        <% if FeatureFlag.active?(:downtime_banner) %>
+          <div class="govuk-grid-row">
+            <div class="govuk-grid-column-two-thirds">
+              <%= govuk_notification_banner(title_text: "Important", title_id: "downtime-banner-title") do %>
+                <p class="govuk-body">This service will be unavailable from [START TIME] to [END TIME] on [DAY AND DATE] while we make improvements.</p>
+                <p class="govuk-body">You will not be able to use the service during this time. Please complete anything urgent before then.</p>
+                <p class="govuk-body">We are sorry for any inconvenience.</p>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
         <% if FeatureFlag.active?(:tps_contact_banner) %>
           <%# The design system wants banners as wide as the page content, which is two-thirds on our pages %>
           <div class="govuk-grid-row">

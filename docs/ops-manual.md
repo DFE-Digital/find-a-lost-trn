@@ -41,3 +41,7 @@ Assuming you have the correct permissions, the environment variables can be edit
 ## Logit
 
 You can raise a request to #digital-tools-support on Slack filling the [Digital Tools Request Form](https://docs.google.com/forms/d/e/1FAIpQLSe8pAACWb8FUH0qXpUsoUoa6w1GuRvSNour-lHliGPaJ7u73A/viewform) to be added to Teaching Regulation Agency (TRA) stack. Follow the **Logit** section of [the TRA resources Google document](https://docs.google.com/document/d/1A6TMWkFYc_q2IQLh5KhRSPOr91e_l9lxI_tFtZ8tdxc/edit#heading=h.8atf3at2he6o)document to help you fill the form. You can sign in once your email is added to the Logit stack.
+
+## Warning users about downtime
+
+Before planned downtime, turn on the `downtime_banner` feature flag at `/support/features` in the environment going down. While it's on, every page shows a notification banner saying when the service will be unavailable. The wording, with the date and the start and end times, is in `app/views/layouts/base.html.erb`, so update it and deploy before turning the flag on, and turn the flag off once the downtime has passed.
