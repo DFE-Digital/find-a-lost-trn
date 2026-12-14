@@ -45,16 +45,14 @@ module FindALostTrn
 
     config.active_record.encryption.store_key_references = true
 
-    # Rails 7.1 switched Active Record encryption's key derivation from SHA-1 to
-    # SHA-256. Production holds ciphertext written under SHA-1, so adopting the
-    # new digest would make the deterministic `email` lookups miss and the
-    # non-deterministic columns undecryptable. Pin the old digest to keep that
-    # data readable.
+    # Keys are derived with SHA-256, the default since Rails 7.1. Rows written
+    # before the change hold SHA-1 ciphertext until `rails pii:re_encrypt`
+    # rewrites them (board issue #443, docs/encryption.md).
     #
-    # Re-encrypting those columns under SHA-256 and dropping both settings is
-    # deferred to a follow-up ticket. This is unrelated to the cookie signing
-    # digest, which has been SHA-256 since the 7.0 defaults.
-    config.active_record.encryption.hash_digest_class = OpenSSL::Digest::SHA1
+    # This fallback keeps the non-deterministic columns readable meanwhile. It
+    # doesn't cover the deterministic `email`, which reads only once converted.
+    # It has to sit below `load_defaults`, whose 7.1 defaults set it to false,
+    # and it comes out once `rails pii:verify` reports no unreadable values.
     config.active_record.encryption.support_sha1_for_non_deterministic_encryption = true
 
     config.assets.paths << Rails.root.join("node_modules/govuk-frontend/dist/govuk/assets/images")

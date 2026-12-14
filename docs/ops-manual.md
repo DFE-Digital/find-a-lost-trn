@@ -24,6 +24,19 @@ SSH into the machine and run:
 /usr/local/bin/bundle exec rails console
 ```
 
+## Running a rake task
+
+`make <environment> railstask TASK=<task>` runs a rake task in that environment's web pod and streams its output back:
+
+```bash
+make production railstask TASK=pii:verify
+```
+
+- Add `WORKER=1` to run it in the worker pod instead, for when the web deployment is scaled to zero.
+- Quote a task that takes arguments, or zsh reads the brackets as a glob: `TASK='pii:re_encrypt[TrnRequest,12345]'`.
+- For a review app, use `make review railstask PR_NUMBER=<number> TASK=<task>`.
+- The task stops if your connection drops. For a long one, run it detached in the pod with `nohup` and a log file, and follow the log.
+
 ## Tailing logs
 
 SSH into the machine and run:
