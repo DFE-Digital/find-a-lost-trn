@@ -78,6 +78,13 @@ class FeatureFlag
         "unrecognised TRN",
       "Naomi Lockhart",
     ],
+    [
+      :downtime_banner,
+      "Show a banner on every page warning users that the service will be " \
+        "unavailable during planned downtime. The dates are in " \
+        "app/views/layouts/base.html.erb",
+      "Naomi Lockhart",
+    ],
   ].freeze
 
   FEATURES =
