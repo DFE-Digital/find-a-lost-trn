@@ -226,10 +226,18 @@ maintenance-image-push:
 
 maintenance-fail-over: get-cluster-credentials
 	$(eval export CONFIG)
+	$(eval export TEMP_ROUTE)
 	./maintenance_page/scripts/failover.sh
+	$(eval APP_ENV=$(shell jq -r ".app_environment" terraform/aks/workspace_variables/${CONFIG}.tfvars.json)$(env))
+	$(if $(filter true,$(STOP_SERVICE)),kubectl -n "$$(jq -r '.namespace' terraform/aks/workspace_variables/${CONFIG}.tfvars.json)" scale deployment/find-a-lost-trn-${APP_ENV} --replicas=0,)
 
 enable-maintenance: maintenance-image-push maintenance-fail-over
 
 disable-maintenance: get-cluster-credentials
 	$(eval export CONFIG)
+	$(eval APP_ENV=$(shell jq -r ".app_environment" terraform/aks/workspace_variables/${CONFIG}.tfvars.json)$(env))
+	$(eval NAMESPACE=$(shell jq -r ".namespace" terraform/aks/workspace_variables/${CONFIG}.tfvars.json))
+	$(eval REPLICAS=$(shell jq -r '.replicas // 1' terraform/aks/workspace_variables/${CONFIG}.tfvars.json))
+	kubectl -n ${NAMESPACE} scale deployment/find-a-lost-trn-${APP_ENV} --replicas ${REPLICAS}
+	kubectl -n ${NAMESPACE} rollout status deployment/find-a-lost-trn-${APP_ENV} --timeout=300s
 	./maintenance_page/scripts/failback.sh
